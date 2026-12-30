@@ -37,7 +37,7 @@ export function makePlan(days, goal) {
     })),
   };
 }
-export const setsFor = (move, goal) => goal === 'fit' ? 2 : goal === 'strength' && BIG.has(move) ? 4 : 3;
+export const setsFor = (move, goal) => goal === 'fit' ? 2 : 3;
 
 /** Rep range for an exercise. The goal only moves it where the load can follow. */
 export function range(x, goal) {
@@ -114,7 +114,7 @@ export function nextDay(plan, sessions) {
 }
 
 export const fresh = (unit = 'lb') => ({
-  v: 1, unit, gym: 'near', gyms: DEFAULT_GYMS.map(g => ({ ...g, kit: [...g.kit], dbMax: null, dbStep: null })),
+  v: 1, rev: 2, unit, gym: 'near', gyms: DEFAULT_GYMS.map(g => ({ ...g, kit: [...g.kit], dbMax: null, dbStep: null })),
   plan: makePlan(3, 'muscle'), swaps: {}, sessions: [], draft: null, checked: false,
 });
 
@@ -140,6 +140,8 @@ export function clean(raw) {
       .map(s => ({ id: id(s.id) || uid(), move: s.move, sets: Math.min(8, Math.max(1, Math.round(pos(s.sets) || 3))) })),
   }));
   const goal = typeof obj(raw.plan).goal === 'string' && Object.hasOwn(GOALS, raw.plan.goal) ? raw.plan.goal : 'muscle';
+  // Saves from before rev 2 gave big lifts 4 sets for strength. The default is 3 now, so move those over once.
+  if (!(raw.rev >= 2) && goal === 'strength') for (const d of days) for (const s of d.slots) if (s.sets === 4 && BIG.has(s.move)) s.sets = 3;
   const swaps = {};
   for (const g of gyms) {
     swaps[g.id] = {};

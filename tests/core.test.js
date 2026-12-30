@@ -99,3 +99,12 @@ test('every exercise has four captioned step pictures', () => {
     assert.notDeepEqual(f.list[0].items, f.list[2].items, e.id);
   }
 });
+test('strength defaults to 3 sets, and old saves move over once', () => {
+  const s = C.fresh(); s.plan = C.makePlan(3, 'strength');
+  const sets = p => p.days.flatMap(d => d.slots.map(x => x.sets));
+  assert.ok(sets(s.plan).every(n => n === 3));
+  const squat = s.plan.days[0].slots[0]; squat.sets = 4;
+  assert.equal(C.clean(s).plan.days[0].slots[0].sets, 4, 'a 4 you pick yourself is kept');
+  delete s.rev;
+  const moved = C.clean(s); assert.equal(moved.plan.days[0].slots[0].sets, 3); assert.equal(moved.rev, 2);
+});
