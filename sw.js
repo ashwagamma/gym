@@ -1,7 +1,7 @@
 // Keeps the whole app on the phone so it opens with no signal.
 // Change VERSION with every release, or phones keep the old files.
-const VERSION = 'gym-1';
-const FILES = ['./', 'index.html', 'style.css', 'app.js', 'core.js', 'data.js', 'body.js', 'fonts/archivo.woff2', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+const VERSION = 'gym-2';
+const FILES = ['./', 'index.html', 'style.css', 'app.js', 'core.js', 'data.js', 'body.js', 'steps.js', 'fonts/archivo.woff2', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => e.waitUntil((async () => {
   const cache = await caches.open(VERSION);

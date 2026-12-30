@@ -1,6 +1,7 @@
 import { EQUIPMENT, GEAR, MUSCLES, MOVES, ALL_MOVES, EXERCISES, BY_ID, GOALS } from './data.js';
 import * as C from './core.js';
 import { bodyMap } from './body.js';
+import { stepPictures } from './steps.js';
 
 const KEY = 'gym-app', $ = s => document.querySelector(s);
 /** Build an element. Text always goes in as text, never as HTML. */
@@ -132,7 +133,7 @@ function slotCard(day, slot, planned) {
       h('button', { class: 'link', type: 'button', 'aria-expanded': String(ui.cue.has(x.id)), onclick: () => { ui.cue.has(x.id) ? ui.cue.delete(x.id) : ui.cue.add(x.id); redraw('[aria-expanded]'); } }, 'How to'),
       h('button', { class: 'link', type: 'button', onclick: () => swapSheet(day, slot, g) }, 'Swap'),
       h('button', { class: 'link', type: 'button', disabled: rows.length > 11, onclick: () => { const l = edit().rows; l.push({ w: l.at(-1)?.w ?? null, r: null, done: false }); save(); redraw(); } }, 'Add set')),
-    ui.cue.has(x.id) && h('div', { class: 'cue' }, h('p', {}, x.cue), h('p', { class: 'dim' }, kitText(x))));
+    ui.cue.has(x.id) && h('div', { class: 'cue' }, stepPictures(x), h('p', {}, x.cue), h('p', { class: 'dim' }, kitText(x))));
   return card;
 }
 
@@ -194,7 +195,7 @@ function movesPage() {
   const main = EXERCISES.filter(x => x.muscle === m), can = main.filter(x => C.canDo(x, g)), not = main.filter(x => !C.canDo(x, g)), also = EXERCISES.filter(x => x.others.includes(m) && C.canDo(x, g));
   const line = x => {
     const at = state.gyms.filter(y => C.canDo(x, y));
-    return h('details', { class: 'slot' }, h('summary', { style: 'min-height:44px;display:flex;align-items:center;gap:10px;cursor:pointer' }, h('b', { style: 'font-weight:600' }, x.name), h('span', { class: 'row', style: 'margin-left:auto;gap:5px', role: 'img', 'aria-label': `At ${at.map(y => y.name).join(', ') || 'none of your gyms'}` }, at.map(y => disc(y, true)))),
+    return h('details', { class: 'slot', ontoggle: e => { const c = e.target.querySelector('.cue'); if (e.target.open && !c.querySelector('.steps')) c.prepend(...stepPictures(x)); } }, h('summary', { style: 'min-height:44px;display:flex;align-items:center;gap:10px;cursor:pointer' }, h('b', { style: 'font-weight:600' }, x.name), h('span', { class: 'row', style: 'margin-left:auto;gap:5px', role: 'img', 'aria-label': `At ${at.map(y => y.name).join(', ') || 'none of your gyms'}` }, at.map(y => disc(y, true)))),
       h('div', { class: 'cue' }, h('p', {}, x.cue), h('p', { class: 'dim' }, kitText(x)), h('p', { class: 'dim' }, `${ALL_MOVES[x.move]}, ${x.lo}–${x.hi} ${C.isTimed(x) ? 'seconds' : 'reps'}${x.others.length ? `. Also works ${x.others.map(o => MUSCLES[o].toLowerCase()).join(', ')}` : ''}`)));
   };
   return [

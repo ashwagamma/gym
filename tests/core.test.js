@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { EXERCISES, MUSCLES, GEAR, ALL_MOVES, DEFAULT_GYMS, TEMPLATES } from '../data.js';
 import * as C from '../core.js';
+import { GUIDE, MOTIONS, frames } from '../steps.js';
 
 const gym = (o = {}) => ({ id: 'near', kit: Object.keys(GEAR), dbMax: null, dbStep: null, ...o });
 const ex = id => EXERCISES.find(e => e.id === id);
@@ -86,5 +87,15 @@ test('the offline list matches the files on disk', () => {
   const sw = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
   const files = [...sw.match(/FILES = \[([^\]]+)\]/)[1].matchAll(/'([^']+)'/g)].map(m => m[1]);
   for (const f of files) assert.ok(f === './' || fs.existsSync(new URL('../' + f, import.meta.url)), f);
-  for (const f of ['index.html', 'app.js', 'core.js', 'data.js', 'body.js', 'style.css']) assert.ok(files.includes(f), f);
+  for (const f of ['index.html', 'app.js', 'core.js', 'data.js', 'body.js', 'steps.js', 'style.css']) assert.ok(files.includes(f), f);
+});
+test('every exercise has four captioned step pictures', () => {
+  assert.equal(GUIDE.size, EXERCISES.length);
+  for (const e of EXERCISES) {
+    assert.ok(MOTIONS[GUIDE.get(e.id)?.motion], e.id);
+    const f = frames(e);
+    assert.equal(f.list.length, 4); assert.equal(f.caps.length, 4, e.id); assert.ok(f.caps.every(Boolean), e.id);
+    assert.ok(!/NaN|undefined/.test(f.view + JSON.stringify(f.list.map(l => l.items))), e.id);
+    assert.notDeepEqual(f.list[0].items, f.list[2].items, e.id);
+  }
 });

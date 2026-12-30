@@ -1,10 +1,10 @@
 @font-face { font-family: Archivo; src: url(fonts/archivo.woff2) format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
 :root {
   color-scheme: light dark;
-  --floor: #eceef0; --card: #fff; --ink: #17191c; --dim: #585f68; --line: #d3d7dc; --well: #f3f5f6; --skin: #cfd4da; --flesh: #a3abb5; --bad: #b3261e;
+  --floor: #eceef0; --card: #fff; --ink: #17191c; --dim: #585f68; --line: #d3d7dc; --well: #f3f5f6; --skin: #cfd4da; --flesh: #a3abb5; --bad: #b3261e; --limb: #7d8792; --far: #b4bbc4;
   --plate: #1f5fd6; --on: #fff;
 }
-@media (prefers-color-scheme: dark) { :root { --floor: #17191c; --card: #22252a; --ink: #f1f3f5; --dim: #a6adb6; --line: #3a3f46; --well: #1b1e22; --skin: #343a42; --flesh: #59626d; --bad: #ff8a80; } }
+@media (prefers-color-scheme: dark) { :root { --floor: #17191c; --card: #22252a; --ink: #f1f3f5; --dim: #a6adb6; --line: #3a3f46; --well: #1b1e22; --skin: #343a42; --flesh: #59626d; --bad: #ff8a80; --limb: #9aa4af; --far: #59626d; } }
 /* competition plate colours: each gym has one, and it colours the whole app while you are there */
 [data-c=blue] { --plate: #1f5fd6; --on: #fff; } [data-c=yellow] { --plate: #f2b705; --on: #1b1600; } [data-c=green] { --plate: #1b7d44; --on: #fff; }
 * { box-sizing: border-box; margin: 0; }
@@ -81,3 +81,14 @@ table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nu
 dialog { margin: auto auto 0; width: 100%; max-width: 640px; max-height: 85dvh; overflow: auto; border: 0; border-radius: 18px 18px 0 0; background: var(--card); color: var(--ink); padding: 20px 16px calc(20px + env(safe-area-inset-bottom)); }
 dialog[open] { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); } dialog::backdrop { background: rgb(0 0 0 / .55); }
 #toast { position: fixed; left: 50%; bottom: calc(80px + env(safe-area-inset-bottom)); translate: -50% 0; background: var(--ink); color: var(--floor); padding: 12px 18px; border-radius: 10px; font-weight: 600; width: max-content; max-width: calc(100vw - 32px); z-index: 3; } #toast:empty { display: none; }
+
+/* step pictures */
+.steps { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 10px; }
+@media (min-width: 560px) { .steps { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.steps li { display: grid; gap: 6px; align-content: start; } .steps p { font-size: 15px; line-height: 1.3; }
+.steps svg { width: 100%; height: auto; max-height: 210px; background: var(--card); border-radius: 8px; }
+.steps polyline { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.steps .limb { stroke: var(--limb); } .steps .limb.far { stroke: var(--far); } .steps .head { fill: var(--limb); }
+.steps .hot { stroke: var(--plate); } .steps .hot.far { stroke: color-mix(in srgb, var(--plate) 45%, var(--card)); }
+.steps .kit { stroke: var(--ink); } .steps .kitfill, .steps .kitdot { fill: var(--ink); } .steps .kitring { fill: none; stroke: var(--ink); stroke-width: 4; } .steps .kitsoft { stroke: var(--line); }
+.steps .ground { stroke: var(--line); } .steps .cable { stroke: var(--dim); } .steps .band { stroke: var(--dim); stroke-dasharray: 5 5; } .steps .go { stroke: var(--bad); }
